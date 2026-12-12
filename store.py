@@ -81,15 +81,26 @@ def _slug(name: str) -> str:
 
 
 def _read(path: Path) -> dict:
+    """The stored document. A missing file is empty; a file that exists but can't be read is an
+    error, never "empty": saving over it would wipe everything in it."""
     if not path.exists():
         return {"version": 1, "next_id": 1, "recipes": {}}
+    problem = None
     try:
         with open(path, "r", encoding="utf-8") as fh:
             data = json.load(fh)
-    except (json.JSONDecodeError, OSError):
-        return {"version": 1, "next_id": 1, "recipes": {}}
-    if not isinstance(data, dict) or not isinstance(data.get("recipes"), dict):
-        return {"version": 1, "next_id": 1, "recipes": {}}
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        problem = f"it isn't valid JSON ({exc})"
+    except OSError as exc:
+        problem = f"it can't be opened ({exc})"
+    else:
+        if not isinstance(data, dict) or not isinstance(data.get("recipes"), dict):
+            problem = "it doesn't have the expected layout"
+    if problem:
+        raise RecipeError(
+            f"The file {path} can't be read: {problem}. Nothing was changed. Tell the user: "
+            "it needs fixing by hand or restoring from a backup before it can be used again."
+        )
     data.setdefault("next_id", 1)
     return data
 

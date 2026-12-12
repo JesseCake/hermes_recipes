@@ -106,7 +106,7 @@ source, so "what can I make with chickpeas?" works.
 | "No recipe called ..." | The reply lists the titles that exist; ask for it by one of those, or by id |
 | "A recipe called ... already exists" | Edit that one instead, or pick another title |
 | One agent sees recipes another doesn't | Both must resolve the same Hermes folder. Check `HERMES_SHARED_RECIPES_DIR` isn't set differently in one agent's `.env` |
-| The book suddenly looks empty | The file couldn't be read (for example, a bad hand edit). **Don't add anything yet**: the next save would replace the file. Fix the JSON in `~/.hermes/recipes/recipes.json`, or restore a backup |
+| "The file ... can't be read" | The file is damaged, for example by a bad hand edit. Nothing is changed until it's fixed, so nothing is lost: fix the JSON in ~/.hermes/recipes/recipes.json, or restore a backup |
 
 Back up the book by copying `~/.hermes/recipes/recipes.json`.
 
