@@ -8,6 +8,15 @@ import json
 from . import store
 from .schemas import TOOL_SCHEMAS
 
+# Said by Supernova speakers while a tool runs (any plugin may define this; nothing else reads it).
+SPOKEN_CUES = {
+    "recipes_list": "Checking the recipes.",
+    "recipes_get": "Checking the recipes.",
+    "recipes_add": "Saving that recipe.",
+    "recipes_edit": "Updating the recipe.",
+    "recipes_remove": "Removing that recipe.",
+}
+
 
 def _ok(payload: dict) -> str:
     return json.dumps({"success": True, **payload}, ensure_ascii=False)
