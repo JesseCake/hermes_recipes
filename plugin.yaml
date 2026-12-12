@@ -1,0 +1,18 @@
+name: recipes
+label: Recipe Book
+version: "1.0"
+description: >
+  Add, edit, list, show and remove recipes in a shared recipe book
+  persisted to disk as JSON. Every Hermes profile on this machine sees
+  the same store, so recipes added by one agent are visible to all.
+  Fields: title, ingredients, method, notes, tags, servings, prep/cook
+  time, source, cuisine.
+author: Jesse
+provides_tools:
+  - recipes_add
+  - recipes_list
+  - recipes_get
+  - recipes_edit
+  - recipes_remove
+provides_hooks: []
+requires_env: []
