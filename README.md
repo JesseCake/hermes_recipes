@@ -19,7 +19,7 @@ Everyone in the house shares one book.
 a shared recipe book among its tools. [Hermes Agent](https://github.com/NousResearch/hermes-agent) now
 does the agent part far better than one person's project could, so Supernova's household features
 are being ported to Hermes as plugins, alongside
-[the speakers](https://github.com/JesseCake/Hermes_supernova_speaker_plugin),
+[the speakers](https://github.com/JesseCake/hermes_supernova_speaker_plugin),
 [memory](https://github.com/JesseCake/hermes_supernova_memory),
 [lists](https://github.com/JesseCake/hermes_named_lists) and
 [train times](https://github.com/JesseCake/hermes_ptv_melbourne).
