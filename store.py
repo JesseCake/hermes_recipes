@@ -142,9 +142,27 @@ def _as_int(value, field: str):
     return n
 
 
-def _all_titles(data: dict) -> str:
+LIST_LIMIT = 25  # recipes_list shows at most this many; a query narrows a big book down
+SUGGESTIONS = 5   # a recipe that isn't found suggests at most this many near matches
+
+
+def _suggest(text: str, data: dict) -> str:
+    """A few titles close to *text*, so a miss never lists the whole (growing) book."""
+    import difflib
+
     titles = [r["title"] for r in data["recipes"].values()]
-    return ", ".join(sorted(titles, key=str.lower)) or "(none yet)"
+    lower = {t.lower(): t for t in titles}
+    needle = text.lower()
+    close = difflib.get_close_matches(needle, list(lower), n=SUGGESTIONS, cutoff=0.5)
+    words = [w for w in needle.split() if len(w) > 2]
+    for t in sorted(lower):
+        if len(close) >= SUGGESTIONS:
+            break
+        if t not in close and any(w in t for w in words):
+            close.append(t)
+    if close:
+        return "Close matches: " + ", ".join(lower[t] for t in close) + "."
+    return "Use recipes_list with a query to find it."
 
 
 def _resolve(query, data: dict):
@@ -161,10 +179,7 @@ def _resolve(query, data: dict):
         for slug, rec in recipes.items():
             if rec["id"] == query:
                 return slug, rec
-        raise RecipeError(
-            f"No recipe with id {query}. Existing ids/titles: "
-            + ", ".join(f"{r['id']}:{r['title']}" for r in sorted(recipes.values(), key=lambda r: r["id"]))
-        )
+        raise RecipeError(f"No recipe with id {query}. Use recipes_list to see ids.")
     text = str(query or "").strip()
     if not text:
         raise RecipeError(
@@ -180,22 +195,7 @@ def _resolve(query, data: dict):
             return slug2, rec
     if text.lstrip("-").isdigit():  # model sent "3" as a string
         return _resolve(int(text), data)
-    raise RecipeError(
-        f"No recipe called '{text}'. Existing recipes: {_all_titles(data)}"
-    )
-
-
-def _summary(rec: dict) -> dict:
-    return {
-        "id": rec["id"],
-        "title": rec["title"],
-        "tags": rec.get("tags", []),
-        "servings": rec.get("servings", ""),
-        "prep_minutes": rec.get("prep_minutes"),
-        "cook_minutes": rec.get("cook_minutes"),
-        "ingredients_count": len(rec.get("ingredients", [])),
-        "updated": rec.get("updated"),
-    }
+    raise RecipeError(f"No recipe called '{text}'. {_suggest(text, data)}")
 
 
 def _full(rec: dict) -> dict:
@@ -303,9 +303,13 @@ def list_recipes(query: str = "", tag: str = "") -> dict:
             ).lower()
             if q not in haystack:
                 continue
-        out.append(_summary(rec))
+        out.append({"id": rec["id"], "title": rec["title"]})
     out.sort(key=lambda s: s["title"].lower())
-    return {"recipes": out, "count": len(out), "total": len(recipes)}
+    result = {"recipes": out[:LIST_LIMIT], "matches": len(out), "total": len(recipes)}
+    if len(out) > LIST_LIMIT:
+        result["note"] = (f"Showing {LIST_LIMIT} of {len(out)}. Narrow it down with a query "
+                          "(a word from the title or an ingredient) or a tag.")
+    return result
 
 
 def get_recipe(recipe) -> dict:

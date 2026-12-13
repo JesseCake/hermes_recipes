@@ -58,7 +58,7 @@ If you've trimmed an agent's tools, turn the toolset on for the platform you use
 | Tool | What it does |
 | --- | --- |
 | `recipes_add` | Save a new recipe. Needs a title and at least ingredients or a method |
-| `recipes_list` | Summaries of the recipes (id, title, tags, servings, times, number of ingredients), optionally filtered by a word or a tag |
+| `recipes_list` | Ids and titles of matching recipes (up to 25), filtered by a word or a tag |
 | `recipes_get` | The whole recipe |
 | `recipes_edit` | Change some fields; anything not mentioned stays as it was |
 | `recipes_remove` | Delete a recipe (the agent is told to check with you first) |
@@ -70,6 +70,11 @@ A recipe has a **title** (unique), **ingredients** (one line each, like "500g ch
 Recipes are found by title, in any case, or by the id `recipes_list` shows. Searching
 (`recipes_list` with a word) looks through titles, ingredients, method, notes, tags, cuisine and
 source, so "what can I make with chickpeas?" works.
+
+**The book can grow without costing the agent anything.** The agent sees no recipes until it looks
+them up: the tool descriptions are fixed and short, `recipes_list` returns only ids and titles (25
+at most, with a note to search when there are more), and a title that isn't found suggests a few
+close matches instead of listing the whole book.
 
 ## How it works
 
@@ -119,6 +124,7 @@ Needs Linux or macOS (the file lock uses `fcntl`), and nothing beyond Python's s
 | `__init__.py` | Registers the five tools |
 | `schemas.py` | The tool descriptions the model sees |
 | `store.py` | The recipe book: finding the file, locking, reading, writing, and each operation |
+| `tests/` | `python -m pytest tests` (needs pytest only) |
 
 ## Licence
 
