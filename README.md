@@ -51,7 +51,7 @@ Every link points at the same folder, so updating is `cd ~/hermes_recipes && git
 restart.
 
 If you've trimmed an agent's tools, turn the toolset on for the platform you use:
-`hermes -p voice tools enable recipes --platform supernova_satellite` (or `telegram`, and so on).
+`hermes -p voice tools enable recipes --platform supernova_intercom` (or `telegram`, and so on).
 
 ## The tools
 
